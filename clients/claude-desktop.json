@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "signlypdf": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://signlypdf.com/mcp"]
+    }
+  }
+}

@@ -1,0 +1,2386 @@
+[
+  {
+    "name": "list_templates",
+    "title": "List templates",
+    "description": "List the document templates in the account, newest first, with their ids. Example: query \"NDA\".",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Part of the template name"
+        },
+        "folder": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 10
+        },
+        "cursor": {
+          "type": "integer",
+          "description": "Pass next_cursor from the previous answer to get the next page"
+        }
+      }
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "templates": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "next_cursor": {
+          "type": "integer"
+        },
+        "shown": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "templates"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_template",
+    "title": "Get a template",
+    "description": "Show one template: its signer roles and every field with its type, role, options and default.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "template_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "template_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "signer_roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_submissions",
+    "title": "List documents sent for signature",
+    "description": "List documents sent for signature, newest first, with status. Example: status \"pending\", completed_before \"2026-11-01\".",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "template_id": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "completed",
+            "declined",
+            "expired"
+          ]
+        },
+        "query": {
+          "type": "string",
+          "description": "Signer email, name or document name"
+        },
+        "created_after": {
+          "type": "string",
+          "description": "ISO 8601 date, UTC"
+        },
+        "created_before": {
+          "type": "string"
+        },
+        "completed_after": {
+          "type": "string"
+        },
+        "completed_before": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 10
+        },
+        "cursor": {
+          "type": "integer",
+          "description": "Pass next_cursor from the previous answer to get the next page"
+        }
+      }
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "next_cursor": {
+          "type": "integer"
+        },
+        "shown": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "documents"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_submission",
+    "title": "Get a document",
+    "description": "Show one document sent for signature: each signer's status and what they entered (signer_input), and signed files.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "submission_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "submission_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string"
+        },
+        "signers": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "create_submission",
+    "title": "Send a template for signature",
+    "description": "Send a template to signers. Two steps: a call without confirm_token returns a draft and preview; a call with confirm_token emails the signers. Each role in the template needs one signer. Example: template_id 7, signers [{role: \"Client\", email: \"ann@example.com\"}].",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "template_id": {
+          "type": "integer"
+        },
+        "signers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": [
+              "role",
+              "email"
+            ],
+            "properties": {
+              "role": {
+                "type": "string",
+                "description": "Role name from the template; use \"Signer\" for a one-off document"
+              },
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "values": {
+                "type": "object",
+                "description": "Prefill fields: field name to value"
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "email",
+                  "sms",
+                  "both",
+                  "link"
+                ],
+                "description": "How to reach this signer (default email). sms needs phone; link sends nothing and returns a signing link to place on your own site."
+              }
+            }
+          }
+        },
+        "message": {
+          "type": "string",
+          "description": "Note shown in the invitation"
+        },
+        "order": {
+          "type": "string",
+          "enum": [
+            "preserved",
+            "random"
+          ],
+          "description": "Signing order for several signers"
+        },
+        "expire_at": {
+          "type": "string",
+          "description": "Deadline, ISO 8601 date or time, UTC"
+        },
+        "reply_to": {
+          "type": "string"
+        },
+        "send_at": {
+          "type": "string",
+          "description": "Send later: date and time, e.g. 2026-12-01T09:00. Use timezone for the recipient's clock."
+        },
+        "timezone": {
+          "type": "string",
+          "description": "IANA name for send_at, e.g. Europe/Oslo (default UTC)"
+        },
+        "reminders_days": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "description": "Remind signers who have not signed after these many days, e.g. [2, 5]"
+        },
+        "confirm_token": {
+          "type": "string",
+          "description": "Token from the draft. Leave empty to prepare a draft; nothing is sent without it."
+        }
+      }
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "draft": {
+          "type": "boolean"
+        },
+        "confirm_token": {
+          "type": "string"
+        },
+        "expires_in_minutes": {
+          "type": "integer"
+        },
+        "to": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "preview": {
+          "type": "object"
+        },
+        "sent": {
+          "type": "boolean"
+        },
+        "signers": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "send_to_emails",
+    "title": "Send a template to a list of emails",
+    "description": "Send one single-role template to several people, each with their own copy. Two steps: a draft, then a call with confirm_token. At most 50 addresses per call.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "template_id": {
+          "type": "integer"
+        },
+        "emails": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "string"
+          }
+        },
+        "message": {
+          "type": "string"
+        },
+        "send_at": {
+          "type": "string",
+          "description": "Send later: date and time, e.g. 2026-12-01T09:00. Use timezone for the recipient's clock."
+        },
+        "timezone": {
+          "type": "string",
+          "description": "IANA name for send_at, e.g. Europe/Oslo (default UTC)"
+        },
+        "reminders_days": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "description": "Remind signers who have not signed after these many days, e.g. [2, 5]"
+        },
+        "confirm_token": {
+          "type": "string",
+          "description": "Token from the draft. Leave empty to prepare a draft; nothing is sent without it."
+        }
+      }
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "draft": {
+          "type": "boolean"
+        },
+        "confirm_token": {
+          "type": "string"
+        },
+        "expires_in_minutes": {
+          "type": "integer"
+        },
+        "to": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "preview": {
+          "type": "object"
+        },
+        "sent": {
+          "type": "boolean"
+        },
+        "signers": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "create_template",
+    "title": "Create a template",
+    "description": "Create a template from text or a file the user supplies (ONE source: markdown, html, text, file, file_url, file_base64). A PDF or DOCX attached to the chat goes in file. In text, fields are written as tags, e.g. {{Signature;role=Client;type=signature}}; the syntax is in the resource signly://docs/field-tags. On an uploaded file, place fields with fields (page, position, role). The answer lists the fields and warnings.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        },
+        "replaces": {
+          "type": "integer",
+          "description": "Template id this is a new version of; the answer lists what changed"
+        },
+        "markdown": {
+          "type": "string",
+          "description": "Document as Markdown: headings, bold, lists, tables, links"
+        },
+        "html": {
+          "type": "string",
+          "description": "Document as HTML (scripts, forms and tracking images are removed)"
+        },
+        "text": {
+          "type": "string",
+          "description": "Document as plain text"
+        },
+        "file": {
+          "type": "object",
+          "description": "A PDF or DOCX the user attached to the chat (up to 20 MB). Pass the attachment as it is.",
+          "properties": {
+            "download_url": {
+              "type": "string",
+              "description": "Temporary https link to the file"
+            },
+            "file_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "download_url"
+          ]
+        },
+        "file_url": {
+          "type": "string",
+          "description": "https link to a PDF or DOCX file on the web (not for a file attached in the chat: use file)"
+        },
+        "file_base64": {
+          "type": "string",
+          "description": "A PDF or DOCX, base64 encoded, up to 20 MB"
+        },
+        "fields": {
+          "type": "array",
+          "maxItems": 100,
+          "description": "Fields to place on the uploaded PDF/DOCX. Each is one spot: page (1 is the first page), x and y of its top-left corner and w and h, as fractions of the page from the top left (0 to 1); units \"points\" for PDF points (72 to an inch). role says which signer fills it, so with several signature blocks place a signature only where that signer signs. default_value prefills a field (name, title, date: \"today\"); it is locked unless readonly is false.",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "page",
+              "x",
+              "y"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "signature",
+                  "initials",
+                  "date",
+                  "text",
+                  "number",
+                  "checkbox",
+                  "radio",
+                  "select",
+                  "multiple",
+                  "phone",
+                  "image",
+                  "file",
+                  "stamp",
+                  "cells"
+                ],
+                "description": "Default text"
+              },
+              "role": {
+                "type": "string",
+                "description": "Signer role; defaults to the only signer"
+              },
+              "page": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "w": {
+                "type": "number",
+                "description": "Optional: a default size is used for the type"
+              },
+              "h": {
+                "type": "number"
+              },
+              "units": {
+                "type": "string",
+                "enum": [
+                  "fraction",
+                  "points"
+                ],
+                "description": "Default fraction"
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "readonly": {
+                "type": "boolean"
+              },
+              "title": {
+                "type": "string"
+              },
+              "default_value": {
+                "type": "string",
+                "description": "Prefilled value; for a date field \"today\" fills the signing date"
+              }
+            }
+          }
+        },
+        "date_format": {
+          "type": "string",
+          "enum": [
+            "DD.MM.YYYY",
+            "DD/MM/YYYY",
+            "MM/DD/YYYY",
+            "YYYY-MM-DD",
+            "DD-MM-YYYY"
+          ],
+          "description": "How dates read in the document; chosen from the language when left out"
+        },
+        "documents": {
+          "type": "array",
+          "maxItems": 10,
+          "description": "A package: several documents sent together. Each has name and one source.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "markdown": {
+                "type": "string"
+              },
+              "html": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "file": {
+                "type": "object",
+                "description": "A PDF or DOCX the user attached to the chat (up to 20 MB). Pass the attachment as it is.",
+                "properties": {
+                  "download_url": {
+                    "type": "string",
+                    "description": "Temporary https link to the file"
+                  },
+                  "file_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "download_url"
+                ]
+              },
+              "file_url": {
+                "type": "string"
+              },
+              "file_base64": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "array",
+                "maxItems": 100,
+                "description": "Fields to place on the uploaded PDF/DOCX. Each is one spot: page (1 is the first page), x and y of its top-left corner and w and h, as fractions of the page from the top left (0 to 1); units \"points\" for PDF points (72 to an inch). role says which signer fills it, so with several signature blocks place a signature only where that signer signs. default_value prefills a field (name, title, date: \"today\"); it is locked unless readonly is false.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "page",
+                    "x",
+                    "y"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "signature",
+                        "initials",
+                        "date",
+                        "text",
+                        "number",
+                        "checkbox",
+                        "radio",
+                        "select",
+                        "multiple",
+                        "phone",
+                        "image",
+                        "file",
+                        "stamp",
+                        "cells"
+                      ],
+                      "description": "Default text"
+                    },
+                    "role": {
+                      "type": "string",
+                      "description": "Signer role; defaults to the only signer"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "w": {
+                      "type": "number",
+                      "description": "Optional: a default size is used for the type"
+                    },
+                    "h": {
+                      "type": "number"
+                    },
+                    "units": {
+                      "type": "string",
+                      "enum": [
+                        "fraction",
+                        "points"
+                      ],
+                      "description": "Default fraction"
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "readonly": {
+                      "type": "boolean"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "default_value": {
+                      "type": "string",
+                      "description": "Prefilled value; for a date field \"today\" fills the signing date"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variables": {
+          "type": "object",
+          "description": "Fill [[placeholders]] in the text: [[name]], [[#if flag]]..[[/if]], [[#each rows]]..[[/each]]"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "_meta": {
+      "openai/fileParams": [
+        "file"
+      ]
+    }
+  },
+  {
+    "name": "draft_legal_document",
+    "title": "Draft a branded legal document with SignlyPDF",
+    "description": "The signlypdf.com/ai builder: writes a new legal document (contract, NDA, agreement, offer) from scratch through a guided interview about the deal (state or country, parties, term, amounts), then makes a designed PDF with signature fields placed, saved as a template. One step per call: message carries the wish or the answer to the last question; conversation_id continues the same document. Takes up to a minute.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "description": "What the user wants, or their answer to the last question"
+        },
+        "conversation_id": {
+          "type": "integer",
+          "description": "From the previous answer, to continue the same document"
+        }
+      },
+      "required": [
+        "message"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "conversation_id": {
+          "type": "integer"
+        },
+        "action": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "document": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "conversation_id"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "update_template",
+    "title": "Rename or move a template",
+    "description": "Change a template's name or folder, or archive it (archived templates can be restored in the app).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "template_id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        },
+        "archived": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "template_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "updated": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "clone_template",
+    "title": "Duplicate a template",
+    "description": "Make a copy of a template, optionally under a new name or in another folder.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "template_id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "folder": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "template_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "send_document",
+    "title": "Send a one-off document for signature",
+    "description": "Write a document and send it at once without saving a template. ONE source: markdown, html, text, file (a PDF or DOCX attached to the chat), file_url or file_base64. Fields come from tags in the text, or from fields (page, position, role) on an uploaded file: with several signature blocks, place a signature only where each signer signs. Two steps: draft first (with a text excerpt or the placed fields), then confirm_token to email the signers.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "signers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": [
+              "role",
+              "email"
+            ],
+            "properties": {
+              "role": {
+                "type": "string",
+                "description": "Role name from the template; use \"Signer\" for a one-off document"
+              },
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "values": {
+                "type": "object",
+                "description": "Prefill fields: field name to value"
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "email",
+                  "sms",
+                  "both",
+                  "link"
+                ],
+                "description": "How to reach this signer (default email). sms needs phone; link sends nothing and returns a signing link to place on your own site."
+              }
+            }
+          }
+        },
+        "message": {
+          "type": "string"
+        },
+        "markdown": {
+          "type": "string",
+          "description": "Document as Markdown: headings, bold, lists, tables, links"
+        },
+        "html": {
+          "type": "string",
+          "description": "Document as HTML (scripts, forms and tracking images are removed)"
+        },
+        "text": {
+          "type": "string",
+          "description": "Document as plain text"
+        },
+        "file": {
+          "type": "object",
+          "description": "A PDF or DOCX the user attached to the chat (up to 20 MB). Pass the attachment as it is.",
+          "properties": {
+            "download_url": {
+              "type": "string",
+              "description": "Temporary https link to the file"
+            },
+            "file_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "download_url"
+          ]
+        },
+        "file_url": {
+          "type": "string",
+          "description": "https link to a PDF or DOCX file on the web (not for a file attached in the chat: use file)"
+        },
+        "file_base64": {
+          "type": "string",
+          "description": "A PDF or DOCX, base64 encoded, up to 20 MB"
+        },
+        "fields": {
+          "type": "array",
+          "maxItems": 100,
+          "description": "Fields to place on the uploaded PDF/DOCX. Each is one spot: page (1 is the first page), x and y of its top-left corner and w and h, as fractions of the page from the top left (0 to 1); units \"points\" for PDF points (72 to an inch). role says which signer fills it, so with several signature blocks place a signature only where that signer signs. default_value prefills a field (name, title, date: \"today\"); it is locked unless readonly is false.",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "page",
+              "x",
+              "y"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "signature",
+                  "initials",
+                  "date",
+                  "text",
+                  "number",
+                  "checkbox",
+                  "radio",
+                  "select",
+                  "multiple",
+                  "phone",
+                  "image",
+                  "file",
+                  "stamp",
+                  "cells"
+                ],
+                "description": "Default text"
+              },
+              "role": {
+                "type": "string",
+                "description": "Signer role; defaults to the only signer"
+              },
+              "page": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "w": {
+                "type": "number",
+                "description": "Optional: a default size is used for the type"
+              },
+              "h": {
+                "type": "number"
+              },
+              "units": {
+                "type": "string",
+                "enum": [
+                  "fraction",
+                  "points"
+                ],
+                "description": "Default fraction"
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "readonly": {
+                "type": "boolean"
+              },
+              "title": {
+                "type": "string"
+              },
+              "default_value": {
+                "type": "string",
+                "description": "Prefilled value; for a date field \"today\" fills the signing date"
+              }
+            }
+          }
+        },
+        "date_format": {
+          "type": "string",
+          "enum": [
+            "DD.MM.YYYY",
+            "DD/MM/YYYY",
+            "MM/DD/YYYY",
+            "YYYY-MM-DD",
+            "DD-MM-YYYY"
+          ],
+          "description": "How dates read in the document; chosen from the language when left out"
+        },
+        "documents": {
+          "type": "array",
+          "maxItems": 10,
+          "description": "A package: several documents sent together. Each has name and one source.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "markdown": {
+                "type": "string"
+              },
+              "html": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "file": {
+                "type": "object",
+                "description": "A PDF or DOCX the user attached to the chat (up to 20 MB). Pass the attachment as it is.",
+                "properties": {
+                  "download_url": {
+                    "type": "string",
+                    "description": "Temporary https link to the file"
+                  },
+                  "file_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "download_url"
+                ]
+              },
+              "file_url": {
+                "type": "string"
+              },
+              "file_base64": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "array",
+                "maxItems": 100,
+                "description": "Fields to place on the uploaded PDF/DOCX. Each is one spot: page (1 is the first page), x and y of its top-left corner and w and h, as fractions of the page from the top left (0 to 1); units \"points\" for PDF points (72 to an inch). role says which signer fills it, so with several signature blocks place a signature only where that signer signs. default_value prefills a field (name, title, date: \"today\"); it is locked unless readonly is false.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "page",
+                    "x",
+                    "y"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "signature",
+                        "initials",
+                        "date",
+                        "text",
+                        "number",
+                        "checkbox",
+                        "radio",
+                        "select",
+                        "multiple",
+                        "phone",
+                        "image",
+                        "file",
+                        "stamp",
+                        "cells"
+                      ],
+                      "description": "Default text"
+                    },
+                    "role": {
+                      "type": "string",
+                      "description": "Signer role; defaults to the only signer"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "w": {
+                      "type": "number",
+                      "description": "Optional: a default size is used for the type"
+                    },
+                    "h": {
+                      "type": "number"
+                    },
+                    "units": {
+                      "type": "string",
+                      "enum": [
+                        "fraction",
+                        "points"
+                      ],
+                      "description": "Default fraction"
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "readonly": {
+                      "type": "boolean"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "default_value": {
+                      "type": "string",
+                      "description": "Prefilled value; for a date field \"today\" fills the signing date"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "variables": {
+          "type": "object",
+          "description": "Fill [[placeholders]] in the text: [[name]], [[#if flag]]..[[/if]], [[#each rows]]..[[/each]]"
+        },
+        "send_at": {
+          "type": "string",
+          "description": "Send later: date and time, e.g. 2026-12-01T09:00. Use timezone for the recipient's clock."
+        },
+        "timezone": {
+          "type": "string",
+          "description": "IANA name for send_at, e.g. Europe/Oslo (default UTC)"
+        },
+        "reminders_days": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "description": "Remind signers who have not signed after these many days, e.g. [2, 5]"
+        },
+        "confirm_token": {
+          "type": "string",
+          "description": "Token from the draft. Leave empty to prepare a draft; nothing is sent without it."
+        }
+      }
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "draft": {
+          "type": "boolean"
+        },
+        "confirm_token": {
+          "type": "string"
+        },
+        "expires_in_minutes": {
+          "type": "integer"
+        },
+        "to": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "preview": {
+          "type": "object"
+        },
+        "sent": {
+          "type": "boolean"
+        },
+        "signers": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "_meta": {
+      "openai/fileParams": [
+        "file"
+      ]
+    }
+  },
+  {
+    "name": "list_signers",
+    "title": "List signers",
+    "description": "Find signers across all documents by status, email or document. Example: status \"sent\" shows who has not opened yet.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "sent",
+            "opened",
+            "completed",
+            "declined",
+            "awaiting"
+          ]
+        },
+        "query": {
+          "type": "string",
+          "description": "Email, name or phone"
+        },
+        "submission_id": {
+          "type": "integer"
+        },
+        "template_id": {
+          "type": "integer"
+        },
+        "completed_after": {
+          "type": "string"
+        },
+        "completed_before": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 10
+        },
+        "cursor": {
+          "type": "integer",
+          "description": "Pass next_cursor from the previous answer to get the next page"
+        }
+      }
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "signers": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "next_cursor": {
+          "type": "integer"
+        },
+        "shown": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "signers"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_signer",
+    "title": "Get a signer",
+    "description": "Show one signer: status, timestamps and the values they filled in (signer_input).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "signer_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "signer_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string"
+        },
+        "signer_input": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "update_signer",
+    "title": "Change a signer's details",
+    "description": "Correct a signer's name, email or phone, or prefill values. Not allowed once the signer opened the document. A changed email gets a new signing link; the old address is told.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "signer_id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "values": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "signer_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "updated": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "integer"
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "resend_invitation",
+    "title": "Resend a signing invitation",
+    "description": "Email the signer their link again. At most once every 24 hours per signer.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "signer_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "signer_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "invitation_sent": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "integer"
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "get_signed_documents",
+    "title": "Get signed documents",
+    "description": "Links to download the signed PDF files of a document. Links expire after a short time.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "submission_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "submission_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_account",
+    "title": "Get account info",
+    "description": "Show who is signed in (name, email, role) and what this assistant is allowed to do.",
+    "inputSchema": {
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "allowed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "review_template",
+    "title": "Check a template before sending",
+    "description": "Check a template for mistakes: a role without a signature field, fields nobody fills, duplicate names, no date. Returns the list of problems and the roles found.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "template_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "template_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "problems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "ok"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "account_summary",
+    "title": "What is stuck this week",
+    "description": "Summary of signing in the last N days (default 7): waiting, completed, declined, expired, and the documents that have waited longest. Counts are capped at 50 each.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 90,
+          "default": 7
+        }
+      }
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "sent_in_period_waiting": {
+          "type": "integer"
+        },
+        "waiting_since_before_period": {
+          "type": "integer"
+        },
+        "completed": {
+          "type": "integer"
+        },
+        "declined": {
+          "type": "integer"
+        },
+        "expired": {
+          "type": "integer"
+        },
+        "waiting_longest": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "template_funnel",
+    "title": "Funnel of a template",
+    "description": "For one template: how many signers were sent, opened and signed, and the median time to sign.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "template_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "template_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "sent": {
+          "type": "integer"
+        },
+        "opened": {
+          "type": "integer"
+        },
+        "completed": {
+          "type": "integer"
+        },
+        "declined": {
+          "type": "integer"
+        },
+        "median_hours_to_sign": {
+          "type": "number"
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "export_signed_data",
+    "title": "Export what signers filled in",
+    "description": "The values of completed documents of one template as CSV: one row per signer, one column per field. Up to 100 rows.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "template_id": {
+          "type": "integer"
+        },
+        "completed_after": {
+          "type": "string"
+        },
+        "completed_before": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "template_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "rows": {
+          "type": "integer"
+        },
+        "csv": {
+          "type": "string"
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "repeat_submission",
+    "title": "Send the same document again",
+    "description": "Send a past document again, to the same signers or to new ones (give signers to replace by role), copying their filled values. Two steps: a draft, then a call with confirm_token.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "submission_id": {
+          "type": "integer"
+        },
+        "signers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": [
+              "role",
+              "email"
+            ],
+            "properties": {
+              "role": {
+                "type": "string",
+                "description": "Role name from the template; use \"Signer\" for a one-off document"
+              },
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "values": {
+                "type": "object",
+                "description": "Prefill fields: field name to value"
+              },
+              "channel": {
+                "type": "string",
+                "enum": [
+                  "email",
+                  "sms",
+                  "both",
+                  "link"
+                ],
+                "description": "How to reach this signer (default email). sms needs phone; link sends nothing and returns a signing link to place on your own site."
+              }
+            }
+          }
+        },
+        "message": {
+          "type": "string"
+        },
+        "confirm_token": {
+          "type": "string",
+          "description": "Token from the draft. Leave empty to prepare a draft; nothing is sent without it."
+        }
+      }
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "draft": {
+          "type": "boolean"
+        },
+        "confirm_token": {
+          "type": "string"
+        },
+        "expires_in_minutes": {
+          "type": "integer"
+        },
+        "to": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "preview": {
+          "type": "object"
+        },
+        "sent": {
+          "type": "boolean"
+        },
+        "signers": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "get_template_pdf",
+    "title": "Read the PDF of a template",
+    "description": "The document itself: its text, page by page, and the PDF file attached to the answer, so it can be read, quoted and checked the wording.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "template_id": {
+          "type": "integer"
+        },
+        "include_pdf": {
+          "type": "boolean",
+          "description": "Attach the PDF file (default true; up to 6 MB)"
+        }
+      },
+      "required": [
+        "template_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "template": {
+          "type": "string"
+        },
+        "pages": {
+          "type": "integer"
+        },
+        "text": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "preview_signed",
+    "title": "See the pages of a signed document",
+    "description": "Pictures of pages of the signed document, with the signatures and values on them (the first and last page by default), so the placement of the signatures can be checked.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "submission_id": {
+          "type": "integer"
+        },
+        "pages": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Page numbers, default the first and the last"
+        }
+      },
+      "required": [
+        "submission_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "type": "string"
+        },
+        "total_pages": {
+          "type": "integer"
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "pages"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_signed_pdf",
+    "title": "Read the signed PDF",
+    "description": "The signed document of a completed submission: its text and the signed PDF file attached to the answer, with a download link (valid one hour). Only for documents that are signed.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "submission_id": {
+          "type": "integer"
+        },
+        "include_pdf": {
+          "type": "boolean",
+          "description": "Attach the PDF file (default true; up to 6 MB)"
+        },
+        "include_intermediate": {
+          "type": "boolean",
+          "description": "Also the versions after each earlier signer (default false: only the final file)"
+        }
+      },
+      "required": [
+        "submission_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "documents"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_template_files",
+    "title": "Download the PDF of a template",
+    "description": "Direct download links (valid one hour) for the PDF of a template, and for other formats when they exist (DOCX of a document drafted with the builder). The edit_url is a web page, not the file.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "template_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "template_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "edit_url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "files"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "preview_template",
+    "title": "See the pages of a template",
+    "description": "Returns pictures of the first pages of a template with every field outlined and coloured by role, so you can check the layout and that each field sits in its place.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "template_id": {
+          "type": "integer"
+        },
+        "pages": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "Page numbers, default [1, 2]"
+        },
+        "show_fields": {
+          "type": "boolean",
+          "description": "Outline the fields (default true)"
+        }
+      },
+      "required": [
+        "template_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "template": {
+          "type": "string"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "pages"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "compare_templates",
+    "title": "Compare two templates",
+    "description": "Show what differs between two templates (or two versions): roles and fields added, removed or changed. Nothing is changed or deleted.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "template_id": {
+          "type": "integer"
+        },
+        "other_template_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "template_id",
+        "other_template_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "same": {
+          "type": "boolean"
+        },
+        "roles_added": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fields_added": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_scheduled_actions",
+    "title": "List scheduled sends and reminders",
+    "description": "Sends set for later, sends waiting for an admin to approve, and reminders.",
+    "inputSchema": {
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "actions"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "cancel_scheduled_action",
+    "title": "Cancel a scheduled send or reminder",
+    "description": "Stop a send or reminder that has not run yet.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "action_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "action_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "cancelled": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "integer"
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_clickwrap_consents",
+    "title": "List clickwrap acceptances",
+    "description": "Who accepted a clickwrap agreement, when, which version and how. Filter by email, status, version, source or dates.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "external_id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string",
+          "description": "e.g. 1.0"
+        },
+        "source": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string",
+          "description": "ISO date"
+        },
+        "to": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 10
+        },
+        "cursor": {
+          "type": "integer",
+          "description": "Pass next_cursor from the previous answer to get the next page"
+        }
+      }
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "consents": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "has_more": {
+          "type": "boolean"
+        },
+        "next_cursor": {
+          "type": "integer"
+        },
+        "shown": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "consents"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "list_webhooks",
+    "title": "List webhooks",
+    "description": "Webhooks that tell another system when something happens in the account (signed, declined, expired).",
+    "inputSchema": {
+      "type": "object"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "webhooks": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "webhooks"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "create_webhook",
+    "title": "Add a webhook",
+    "description": "Send events to an https address, e.g. a CRM or a Slack gateway. Events: form.completed, form.declined, submission.completed, submission.expired, template.created and others. The address must be public https.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "url",
+        "events"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "url": {
+          "type": "string"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "archive_submission",
+    "title": "Archive a document",
+    "description": "Archive a document sent for signature. Signers can no longer open it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "submission_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "submission_id"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "archived": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "integer"
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "signlypdf": {
+      "url": "https://signlypdf.com/mcp",
+      "headers": { "Authorization": "Bearer YOUR_API_TOKEN" }
+    }
+  }
+}

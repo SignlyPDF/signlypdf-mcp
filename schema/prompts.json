@@ -1,0 +1,124 @@
+[
+  {
+    "name": "send_nda",
+    "title": "Send an NDA for signature",
+    "description": "Find or draft a non-disclosure agreement and send it to one person.",
+    "arguments": [
+      {
+        "name": "signer_name",
+        "required": true
+      },
+      {
+        "name": "signer_email",
+        "required": true
+      },
+      {
+        "name": "company",
+        "description": "Your company or the other party",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "chase_unsigned",
+    "title": "Chase documents nobody has signed",
+    "description": "List documents still waiting for a signature and offer to remind the signers.",
+    "arguments": [
+      {
+        "name": "older_than_days",
+        "description": "Only documents older than this",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "weekly_digest",
+    "title": "Signing digest for the week",
+    "description": "Summarise what was sent, signed, declined and is still pending.",
+    "arguments": []
+  },
+  {
+    "name": "draft_agreement",
+    "title": "Draft an agreement and prepare it for signing",
+    "description": "Write an agreement from a description, turn it into a template with signature fields and show it before sending.",
+    "arguments": [
+      {
+        "name": "description",
+        "description": "What the agreement is for and who signs",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "fix_signer_email",
+    "title": "Correct a signer's email and resend",
+    "description": "Fix a wrong address on a document that is not signed yet and send the invitation again.",
+    "arguments": [
+      {
+        "name": "submission_id",
+        "required": true
+      },
+      {
+        "name": "new_email",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "review_before_sending",
+    "title": "Review a template before sending",
+    "description": "Check a template for empty roles, missing signatures and dates, and contradictions in the text.",
+    "arguments": [
+      {
+        "name": "template_id",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "explain_document",
+    "title": "Explain a document to the signer",
+    "description": "A short plain-language summary of what the person is about to sign.",
+    "arguments": [
+      {
+        "name": "template_id",
+        "required": true
+      },
+      {
+        "name": "language",
+        "description": "Language of the summary",
+        "required": false
+      }
+    ]
+  },
+  {
+    "name": "compare_versions",
+    "title": "Compare two versions of a template",
+    "description": "What changed between two templates, in words a signer would understand.",
+    "arguments": [
+      {
+        "name": "template_id",
+        "required": true
+      },
+      {
+        "name": "other_template_id",
+        "required": true
+      }
+    ]
+  },
+  {
+    "name": "translate_agreement",
+    "title": "Translate an agreement",
+    "description": "Create a version of a template in another language, with the same fields and roles.",
+    "arguments": [
+      {
+        "name": "template_id",
+        "required": true
+      },
+      {
+        "name": "language",
+        "required": true
+      }
+    ]
+  }
+]

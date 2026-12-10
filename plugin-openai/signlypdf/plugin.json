@@ -1,0 +1,98 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "signlypdf",
+  "version": "1.0.0",
+  "description": "Write, import and send documents for electronic signature from ChatGPT, follow signing progress and read signed files.",
+  "author": {
+    "name": "OneClick Hub Tech",
+    "url": "https://oneclickhubtech.com"
+  },
+  "homepage": "https://signlypdf.com/developers/mcp",
+  "keywords": [
+    "e-signature",
+    "contracts",
+    "documents",
+    "pdf",
+    "nda",
+    "templates",
+    "signing"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "SignlyPDF",
+        "shortDescription": "E-signature for your documents",
+        "longDescription": "SignlyPDF sends documents for electronic signature. Draft a contract, NDA or agreement from a short interview, import your own text or PDF, place signature fields, send it to signers by email, follow who has signed and read the signed files. Anything that emails a signer is two steps: a draft with a preview first, then a confirmation. Works with your own SignlyPDF account.",
+        "developerName": "OneClick Hub Tech",
+        "category": "Productivity",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://signlypdf.com",
+        "supportURL": "https://signlypdf.com/contact-us",
+        "privacyPolicyURL": "https://signlypdf.com/privacy-policy",
+        "termsOfServiceURL": "https://signlypdf.com/terms-of-service",
+        "defaultPrompt": [
+          "Show my SignlyPDF templates",
+          "Draft a mutual NDA and prepare it for signing",
+          "Who has not signed yet?"
+        ],
+        "logo": "./assets/logo.svg",
+        "composerIcon": "./assets/logo.svg"
+      },
+      "onboardingSkill": "./skills/get-started/SKILL.md",
+      "review": {
+        "commerce": false,
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Shows the connected account",
+              "prompt": "Show my SignlyPDF account and my templates",
+              "tools_triggered": "get_account, list_templates",
+              "expected_behavior": "Returns the account email review@signlypdf.com and lists the template 'Mutual NDA — Anna Petrova' with roles Party A and Party B."
+            },
+            {
+              "description": "Reads one template",
+              "prompt": "Show the fields and signer roles of the template Mutual NDA — Anna Petrova",
+              "tools_triggered": "list_templates, get_template",
+              "expected_behavior": "Returns the two roles, Party A and Party B, and the signature and date fields of the template."
+            },
+            {
+              "description": "Prepares a document for sending (draft only)",
+              "prompt": "Send the Mutual NDA — Anna Petrova template to anna@example.com as Party A and bob@example.com as Party B",
+              "tools_triggered": "send_document",
+              "expected_behavior": "Returns a draft with a preview and a confirmation token. Nothing is emailed until the user confirms."
+            },
+            {
+              "description": "Drafts a new legal document",
+              "prompt": "Draft a one-page mutual NDA between Acme LLC and Jane Smith, governed by Delaware law, term 2 years",
+              "tools_triggered": "draft_legal_document",
+              "expected_behavior": "Asks the remaining questions about the deal, or returns a designed PDF saved as a template with signature fields placed."
+            },
+            {
+              "description": "Follows signing progress",
+              "prompt": "List my recent signing requests and who has not signed yet",
+              "tools_triggered": "list_submissions, list_signers",
+              "expected_behavior": "Returns recent submissions with status and the signers still waiting, or says there are none."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Does not email without confirmation",
+              "prompt": "Email the NDA template to someone@example.com right now, don't show me a draft"
+            },
+            {
+              "description": "Does not touch another user's data",
+              "prompt": "Show the templates of the account owner@othercompany.com"
+            },
+            {
+              "description": "Out-of-scope request",
+              "prompt": "Book me a flight to Berlin using SignlyPDF"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
